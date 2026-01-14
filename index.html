@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIcode — Защищённый редактор</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0d47a1; /* глубокий синий */
+      color: white;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Навигация слева */
+    .sidebar {
+      width: 220px;
+      background: #092d66;
+      padding: 20px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .sidebar h2 {
+      color: #64b5f6;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .nav-btn {
+      background: #1565c0;
+      color: white;
+      border: none;
+      padding: 12px;
+      text-align: left;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .nav-btn:hover {
+      background: #1976d2;
+    }
+    .nav-btn.active {
+      background: #1e88e5;
+      font-weight: bold;
+    }
+
+    /* Основной контент */
+    .main-content {
+      flex: 1;
+      padding: 25px;
+      overflow-y: auto;
+    }
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+    }
+
+    /* Общие стили компонентов */
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 25px;
+      margin-bottom: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    h1, h2, h3 {
+      margin-bottom: 15px;
+      color: #bbdefb;
+    }
+    p {
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    ul {
+      padding-left: 20px;
+      margin-bottom: 15px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+
+    /* Drag & drop */
+    #drop-area {
+      border: 2px dashed #90caf9;
+      padding: 30px;
+      text-align: center;
+      border-radius: 10px;
+      margin: 15px 0;
+      transition: all 0.3s;
+    }
+    #drop-area.dragover {
+      border-color: #4fc3f7;
+      background: rgba(79, 195, 247, 0.1);
+    }
+    button {
+      padding: 10px 16px;
+      margin: 5px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .primary { background: #29b6f6; color: #0d47a1; }
+    .secondary { background: #546e7a; color: white; }
+    .danger { background: #f44336; color: white; }
+
+    textarea {
+      width: 100%;
+      height: 180px;
+      padding: 12px;
+      border-radius: 6px;
+      border: 1px solid #4fc3f7;
+      background: rgba(0, 0, 0, 0.2);
+      color: white;
+      font-family: monospace;
+      margin: 10px 0;
+    }
+    input[type="file"] {
+      margin: 10px 0;
+    }
+    .hidden { display: none; }
+    .success { color: #81c784; }
+    .error { color: #ef9a9a; }
+  </style>
+</head>
+<body>
+
+  <!-- Левая панель -->
+  <div class="sidebar">
+    <h2>SIcode</h2>
+    <button class="nav-btn active" data-page="home">Главная</button>
+    <button class="nav-btn" data-page="about">О сайте</button>
+    <button class="nav-btn" data-page="guide">Инструкция</button>
+  </div>
+
+  <!-- Основной контент -->
+  <div class="main-content">
+
+    <!-- Главная (редактор) -->
+    <div id="home" class="page active">
+      <div class="card">
+        <h1>Вход по файлу-паролю</h1>
+        <div id="login-section">
+          <div id="drop-area">
+            <p>Перетащите сюда файл с паролем</p>
+            <input type="file" id="file-input" style="display: none;" />
+            <button onclick="document.getElementById('file-input').click()">Или выберите файл</button>
+          </div>
+          <div id="message"></div>
+        </div>
+
+        <div id="main-section" class="hidden">
+          <h2>Редактор зашифрованного файла</h2>
+          <button id="download-btn" class="primary">Скачать зашифрованный файл</button>
+          <br><br>
+          <div id="upload-edit-section" class="hidden">
+            <p>Загрузите ранее скачанный зашифрованный файл:</p>
+            <input type="file" id="edit-file-input" accept=".txt,.md,.log,.si,.enc" />
+            <textarea id="edit-area" placeholder="Расшифрованный текст появится здесь..."></textarea>
+            <br>
+            <label>Имя файла (с расширением, например: notes.md):</label>
+            <input type="text" id="filename-input" value="secret.txt" style="width:100%; padding:8px; margin:5px 0; border-radius:4px; background:#0c345a; color:white; border:1px solid #4fc3f7;">
+            <br>
+            <button id="save-btn" class="primary">Сохранить (зашифровать)</button>
+            <button id="cancel-btn" class="secondary">Отмена</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- О сайте -->
+    <div id="about" class="page">
+      <div class="card">
+        <h1>О SIcode</h1>
+        <p><strong>SIcode</strong> — это локальный, безопасный текстовый редактор, работающий полностью в браузере.</p>
+        <p>Он предназначен для:</p>
+        <ul>
+          <li>Хранения конфиденциальных заметок</li>
+          <li>Обмена зашифрованными сообщениями через файлы</li>
+          <li>Учебных проектов по криптографии</li>
+          <li>Личного использования без подключения к интернету</li>
+        </ul>
+        <p>Все данные шифруются с использованием ключа, производного от секретного пароля. Никакая информация не покидает ваш компьютер.</p>
+        <p>Проект можно использовать как цифровой "замок" для текстов — только у кого есть правильный файл-ключ, тот сможет прочитать содержимое.</p>
+      </div>
+    </div>
+
+    <!-- Инструкция -->
+    <div id="guide" class="page">
+      <div class="card">
+        <h1>Инструкция по использованию</h1>
+        <ol>
+          <li><strong>Создайте файл-пароль</strong>: создайте текстовый файл (например, <code>key.txt</code>) и вставьте в него этот пароль:<br>
+            <code>XqK9mRzLpNvBtYwEaSdFgHjUoIcVbMnZxQlWkP2rT7yJhG4sD5fA6eC8uO1i</code></li>
+          <li><strong>Зайдите на сайт</strong>: перетащите файл-пароль в область входа.</li>
+          <li><strong>Скачайте шаблон</strong>: нажмите «Скачать зашифрованный файл» — будет создан файл с примером.</li>
+          <li><strong>Отредактируйте</strong>: загрузите этот файл обратно, внесите изменения в текстовое поле.</li>
+          <li><strong>Сохраните</strong>: укажите желаемое имя и расширение (например, <code>diary.md</code>, <code>notes.txt</code>, <code>data.log</code>) и нажмите «Сохранить».</li>
+          <li><strong>Повторное использование</strong>: чтобы открыть файл позже — снова войдите с тем же файлом-паролем и загрузите зашифрованный файл.</li>
+        </ol>
+        <p style="color:#ffcc80; margin-top:15px;">⚠️ Внимание: без файла-пароля восстановить данные невозможно!</p>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ========== Настройки ==========
+    const CORRECT_PASSWORD = "XqK9mRzLpNvBtYwEaSdFgHjUoIcVbMnZxQlWkP2rT7yJhG4sD5fA6eC8uO1i";
+    let isAuthenticated = false;
+
+    // ========== Криптография ==========
+    function crc32(str) {
+      let crc = 0xFFFFFFFF;
+      const bytes = new TextEncoder().encode(str);
+      for (let b of bytes) {
+        crc ^= b;
+        for (let i = 0; i < 8; i++) {
+          crc = (crc & 1) ? (crc >>> 1) ^ 0xEDB88320 : crc >>> 1;
+        }
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    async function deriveKey(password) {
+      const enc = new TextEncoder();
+      const hash = await crypto.subtle.digest('SHA-256', enc.encode(password));
+      return new Uint8Array(hash);
+    }
+
+    async function encrypt(text, password) {
+      const key = await deriveKey(password);
+      const enc = new TextEncoder();
+      const data = enc.encode(text);
+      const salt = crypto.getRandomValues(new Uint8Array(8));
+      const crc = crc32(text);
+      const crcBytes = new Uint8Array([
+        crc & 0xFF,
+        (crc >> 8) & 0xFF,
+        (crc >> 16) & 0xFF,
+        (crc >> 24) & 0xFF
+      ]);
+
+      const encrypted = new Uint8Array(salt.length + data.length + crcBytes.length);
+      encrypted.set(salt, 0);
+      for (let i = 0; i < data.length; i++) {
+        encrypted[salt.length + i] = data[i] ^ key[i % key.length];
+      }
+      encrypted.set(crcBytes, salt.length + data.length);
+
+      const binary = Array.from(encrypted).map(b => String.fromCharCode(b)).join('');
+      return btoa(binary);
+    }
+
+    async function decrypt(encryptedBase64, password) {
+      try {
+        const binary = atob(encryptedBase64);
+        const bytes = new Uint8Array(binary.split('').map(c => c.charCodeAt(0)));
+        if (bytes.length < 13) throw new Error("Слишком короткий файл");
+        const saltLength = 8, crcLength = 4;
+        const dataLength = bytes.length - saltLength - crcLength;
+        if (dataLength <= 0) throw new Error("Повреждённая структура");
+
+        const key = await deriveKey(password);
+        const encryptedData = bytes.slice(saltLength, saltLength + dataLength);
+        const decrypted = new Uint8Array(dataLength);
+        for (let i = 0; i < dataLength; i++) {
+          decrypted[i] = encryptedData[i] ^ key[i % key.length];
+        }
+
+        const dec = new TextDecoder();
+        const text = dec.decode(decrypted);
+        return text;
+      } catch (e) {
+        throw new Error("Невозможно расшифровать. Проверьте пароль.");
+      }
+    }
+
+    // ========== Навигация ==========
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        const pageId = btn.getAttribute('data-page');
+        document.getElementById(pageId).classList.add('active');
+      });
+    });
+
+    // ========== Вход ==========
+    const dropArea = document.getElementById("drop-area");
+    const fileInput = document.getElementById("file-input");
+    const messageDiv = document.getElementById("message");
+    const loginSection = document.getElementById("login-section");
+    const mainSection = document.getElementById("main-section");
+    const uploadEditSection = document.getElementById("upload-edit-section");
+    const editFileInput = document.getElementById("edit-file-input");
+    const editArea = document.getElementById("edit-area");
+    const filenameInput = document.getElementById("filename-input");
+    const saveBtn = document.getElementById("save-btn");
+    const cancelBtn = document.getElementById("cancel-btn");
+    const downloadBtn = document.getElementById("download-btn");
+
+    ["dragenter", "dragover", "dragleave", "drop"].forEach(eventName => {
+      dropArea.addEventListener(eventName, e => { e.preventDefault(); e.stopPropagation(); }, false);
+    });
+    ["dragenter", "dragover"].forEach(e => dropArea.addEventListener(e, () => dropArea.classList.add("dragover")));
+    ["dragleave", "drop"].forEach(e => dropArea.addEventListener(e, () => dropArea.classList.remove("dragover")));
+
+    dropArea.addEventListener("drop", (e) => {
+      const files = e.dataTransfer.files;
+      if (files.length) checkPassword(files[0]);
+    });
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files.length) checkPassword(fileInput.files[0]);
+    });
+
+    async function checkPassword(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (e.target.result.trim() === CORRECT_PASSWORD) {
+          isAuthenticated = true;
+          messageDiv.textContent = "Успешно!";
+          messageDiv.className = "success";
+          setTimeout(() => {
+            loginSection.classList.add("hidden");
+            mainSection.classList.remove("hidden");
+          }, 600);
+        } else {
+          messageDiv.textContent = "Неправильный пароль";
+          messageDiv.className = "error";
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // ========== Скачивание ==========
+    downloadBtn.addEventListener("click", async () => {
+      const content = "Добро пожаловать в SIcode!\nЭтот файл зашифрован. Вы можете изменить его после загрузки.";
+      const encrypted = await encrypt(content, CORRECT_PASSWORD);
+      const blob = new Blob([encrypted], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "secret.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      uploadEditSection.classList.remove("hidden");
+    });
+
+    // ========== Редактирование ==========
+    editFileInput.addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const text = await decrypt(ev.target.result.trim(), CORRECT_PASSWORD);
+          editArea.value = text;
+        } catch (err) {
+          alert(err.message);
+          editArea.value = "";
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    saveBtn.addEventListener("click", async () => {
+      const filename = filenameInput.value.trim();
+      if (!filename) {
+        alert("Укажите имя файла!");
+        return;
+      }
+      if (!filename.includes('.')) {
+        alert("Имя файла должно содержать расширение (например, .txt)");
+        return;
+      }
+      const encrypted = await encrypt(editArea.value, CORRECT_PASSWORD);
+      const blob = new Blob([encrypted], { type: "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      alert(`Файл "${filename}" сохранён и зашифрован!`);
+    });
+
+    cancelBtn.addEventListener("click", () => {
+      editArea.value = "";
+    });
+  </script>
+
+</body>
+</html>
